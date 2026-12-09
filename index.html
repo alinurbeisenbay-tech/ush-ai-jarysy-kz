@@ -48,7 +48,7 @@ label.f{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .row>button{flex:1}
 a{color:var(--plum)}
-nav.tabs{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--mut);font-size:13px;padding:6px 0;border-radius:10px}
 nav.tabs a[aria-current=page]{color:var(--plum);font-weight:600;background:color-mix(in srgb,var(--plum) 10%,transparent)}
 nav.tabs svg{width:22px;height:22px}
@@ -174,6 +174,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #idle{position:absolute;left:12px;right:12px;bottom:90px;background:var(--plum);color:var(--onplum);border-radius:14px;padding:12px;text-align:center}
 .qnav{display:flex;gap:6px;padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
 .qnav select{min-height:38px;font-size:15px}
+.aq{border:1px solid var(--line);border-radius:14px;padding:8px 12px 12px;margin:12px 0;transition:border-color .2s}
+.aq legend{font-weight:700;padding:0 6px;font-size:15px}.aq.ok{border-color:color-mix(in srgb,var(--mint) 60%,var(--line))}.aq.ok legend::after{content:" ✓";color:var(--mint)}
+.aq textarea{display:block;width:100%;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--paper);padding:10px 12px;font:inherit;font-size:16px;color:inherit;resize:vertical}
+.aopt{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;margin-top:8px}.aok{padding:0;font-weight:700}
+.aok[aria-pressed=true]{background:var(--mint);color:#fff;border-color:transparent}
+.asave{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--card);padding:10px 0 4px;margin-top:4px;border-top:1px solid var(--line)}
+.asave button{white-space:nowrap;font-size:15px;padding:0 8px}.acnt{font-weight:600;font-size:14px;color:var(--mut)}
+.apl{list-style:none;margin:0;padding:0}.apl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.apl li:first-child{border-top:0}
+.apl .pc{font-size:13px;color:var(--mut)}.apl button{flex:none;font-size:14px;min-height:38px}
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:18px;max-width:420px;width:calc(100% - 32px)}
 dialog::backdrop{background:rgba(20,8,24,.55)}
 @media (prefers-reduced-motion:no-preference){
@@ -279,12 +288,33 @@ dialog::backdrop{background:rgba(20,8,24,.55)}
       <p class="mut">Ниетті түзету: бұл жарыс бір-бірімізді жақсылыққа ынталандыру үшін. Ұпай Алла алдындағы сауаптың өлшемі емес.</p>
     </details>
   </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="v-admin" class="hidden">
+    <h1>Басқару</h1>
+    <p class="mut" id="aLoad">Бұл бөлімді тек әкімші көреді.</p>
+    <div id="aBody" class="hidden">
+      <div class="card">
+        <h2>Апталық квиз</h2>
+        <label class="f" for="aDate">Қай квиз</label><select id="aDate"></select>
+        <div class="sub" id="aInfo" style="margin:8px 0 0"></div>
+        <div id="aWarn"></div>
+        <p class="mut" style="margin:10px 0 0">Әр сұраққа 4 нұсқа жаз да, дұрыс жауаптың әрпін бас. Жазғаның осы телефонда автоматты сақталып тұрады.</p>
+        <div id="aQs"></div>
+        <p class="err" id="aErr"></p>
+        <div class="asave"><button type="button" id="aPrev">Алдын ала қарау</button><button type="button" class="pri" id="aSave">Сақтау</button><span class="acnt" id="aCnt"></span><span class="acnt" id="aNote" style="text-align:right"></span></div>
+      </div>
+      <div class="card"><h2 id="aResT">Нәтижелер</h2><div id="aRes"></div></div>
+      <div class="card"><h2>Қатысушылар</h2><div id="aPl"></div></div>
+    </div>
+  </section>
 </main>
 
 <nav class="tabs" aria-label="Бөлімдер">
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>Басты</a>
   <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>Бүгін</a>
   <a href="#rating" data-v="rating"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V11M12 20V4M18 20v-6"/></svg>Рейтинг</a>
+  <a href="#admin" data-v="admin" id="navAdm" class="hidden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>Басқару</a>
 </nav>
 
 <div id="quiz" class="hidden" role="dialog" aria-label="Квиз">
@@ -413,7 +443,7 @@ function renderHome(){
  if(today<START){$('phase').textContent=dohaKey()===START?'Жарыс бүгін ақшамда (17:00) басталады':'Жарысқа '+diff(today,START)+' күн қалды';$('heroTitle').textContent='Үш ай жарысы'}
  else if(today>END){$('phase').textContent='Жарыс аяқталды';$('heroTitle').textContent='Айт мүбәрак болсын'}
  else{$('phase').textContent=m.name+' айының '+(diff(m.from,today)+1)+'-күні';$('heroTitle').textContent=today<MONTHS[2].from?'Рамазанға '+diff(today,MONTHS[2].from)+' күн':'Рамазан мүбәрак'}
- $('nightBanner').innerHTML=nightBanner();showInst();
+ $('nightBanner').innerHTML=nightBanner();showInst();setNav();
  $('nights').innerHTML=NIGHTS.map(e=>evRow(e,'')).join('');
  $('starts').innerHTML=STARTS.map(e=>evRow(e,'plain')).join('');
  const R=[['Құран, мин/күн','q'],['Кітап, мин/күн','b'],['Зікір, рет/күн','z'],['Салауат, рет/күн','s'],['Ораза, апта сайын','fa'],['Тәһажжуд, апта сайын','th']];
@@ -432,7 +462,7 @@ $('regForm').addEventListener('submit',async e=>{e.preventDefault();const nick=$
  $('regBtn').disabled=true;$('regErr').textContent='';
  try{if(!API){acc={id:'local',nick,token:''};}
   else{const r=await api({a:loginMode?'login':'register',nick,pin,grp:regGrp});if(!r.ok){$('regErr').textContent=ERR[r.err]||'Қате шықты, қайта көр.';$('regBtn').disabled=false;return}
-   acc={id:r.id,nick:r.nick,token:r.token,grp:r.grp||0};
+   acc={id:r.id,nick:r.nick,token:r.token,grp:r.grp||0,admin:!!r.admin};
    if(loginMode&&r.data&&r.data.d){mergeIn(r.data)}else if(Object.keys(data.d).length)touch(500)}
   LS.set('kz1-acc',acc);location.hash='today';if(!acc.grp)setTimeout(checkGroup,300)}
  catch(err){$('regErr').textContent='Байланыс жоқ. Интернетті тексер.'}
@@ -546,7 +576,7 @@ function renderQz(res){const L='ABCD';
 let board=null,boardAt=0;
 function lostAcc(){if(!acc)return;acc=null;LS.del('kz1-acc');renderHome();ask('Аккаунтың табылмады. Қайта тіркел: деректерің осы телефонда сақталған, тіркелген соң бәрі жүктеледі.',[['Жарайды',()=>{location.hash='home'}]])}
 let admG=0;$('lbAdm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;admG=+b.dataset.g;$('lbAdm').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderRating()});
-function gotGroup(j){if(j.need==='token'){lostAcc();return}if(j.grp&&acc&&acc.grp!==j.grp){acc.grp=j.grp;LS.set('kz1-acc',acc);renderHome()}if(j.need==='grp')pickGroup()}
+function gotGroup(j){if(j.need==='token'){lostAcc();return}setAdmin(j.admin);if(j.grp&&acc&&acc.grp!==j.grp){acc.grp=j.grp;LS.set('kz1-acc',acc);renderHome()}if(j.need==='grp')pickGroup()}
 function pickGroup(){api({a:'setgroup',token:acc.token,grp:1}).then(r=>{if(r.ok){acc.grp=1;LS.set('kz1-acc',acc);boardAt=0;if(location.hash==='#rating')loadBoard()}}).catch(()=>{});return;ask('<b>Қай топтасың?</b><br>Топты бір рет таңдайсың. Рейтингте тек өз тобыңдағылар көрінеді.',[1,2,3].map(g=>[g+'-топ',async()=>{
  try{const r=await api({a:'setgroup',token:acc.token,grp:g});if(r.ok){acc.grp=r.grp;LS.set('kz1-acc',acc);boardAt=0;renderHome();if(location.hash==='#rating')loadBoard()}}catch(e){}}]))}
 async function checkGroup(){if(!acc||!API||!acc.token)return;try{const j=await api({a:'board',token:acc.token});if(j.ok){gotGroup(j);board=j;boardAt=Date.now()}}catch(e){}}
@@ -567,12 +597,61 @@ function renderRating(){const adm=false;if(adm&&!admG){admG=acc.grp||1;$('lbAdm'
  const T=board&&board.total;
  $('grp').innerHTML=T?`<tr><td>Құран оқыдық</td><td class="n">${Math.round(T.q/60)} сағат</td></tr><tr><td>Кітап оқыдық</td><td class="n">${Math.round(T.b/60)} сағат</td></tr><tr><td>Зікір</td><td class="n">${T.z}</td></tr><tr><td>Салауат</td><td class="n">${T.s}</td></tr>`:'<tr><td class="mut">Ортақ деректер қосылғанда көрінеді.</td></tr>'}
 
+/* ---------- admin ---------- */
+const AL='ABCD';let AD=null,aSel='',ED=[];
+function setNav(){$('navAdm').classList.toggle('hidden',!(acc&&acc.admin))}
+function setAdmin(a){if(!acc)return;a=!!a;if(!!acc.admin!==a){acc.admin=a;LS.set('kz1-acc',acc)}setNav();if(!a&&location.hash==='#admin')location.hash='today'}
+const blankQ=()=>({q:'',o:['','','',''],c:-1});
+const qDone=x=>!!(x.q.trim()&&x.o.every(o=>o.trim())&&x.c>=0),qEmpty=x=>!x.q.trim()&&x.o.every(o=>!o.trim())&&x.c<0;
+async function loadAdmin(){if(!acc||!API){$('aLoad').textContent='Алдымен тіркеліп кір.';return}
+ if(!AD)$('aLoad').textContent='Жүктеліп жатыр…';
+ try{const[q,b]=await Promise.all([api({a:'adm_quiz',token:acc.token}),api({a:'board',token:acc.token})]);
+  if(!q.ok){$('aBody').classList.add('hidden');$('aLoad').textContent=q.err==='not_admin'?'Сен әкімші емессің.':q.err==='unknown'?'Code.gs-тің жаңа нұсқасы әлі жарияланбаған. SETUP.md-дегі «Code.gs-ті жаңарту» қадамын орында.':'Қате шықты: '+q.err;if(q.err==='not_admin')setAdmin(false);return}
+  if(b.ok){board=b;boardAt=Date.now()}
+  AD={quiz:q.quiz||{},results:q.results||{},players:(b.ok&&b.players)||[]};$('aLoad').textContent='Бұл бөлімді тек әкімші көреді.';$('aBody').classList.remove('hidden');
+  if(!aSel)aSel=(QUIZZES.find(z=>z.d>=today)||QUIZZES[QUIZZES.length-1]).d;
+  fillDates();pickDate(aSel);renderPlayers()}
+ catch(e){$('aLoad').textContent='Байланыс жоқ. Интернетті тексер.'}}
+function fillDates(){$('aDate').innerHTML=QUIZZES.map((z,i)=>{const n=(AD.quiz[z.d]||[]).length;return `<option value="${z.d}" ${z.d===aSel?'selected':''}>${i+1}-квиз · ${fmtD(z.d)} · ${n?n+'/10 сұрақ':'бос'}${z.d<today?' · өтті':''}</option>`}).join('')}
+$('aDate').onchange=e=>pickDate(e.target.value);
+function pickDate(d){aSel=d;const z=QUIZZES.find(x=>x.d===d),saved=(AD.quiz[d]||[]).map(x=>({q:x.q,o:x.o.slice(0,4),c:x.c})),dr=LS.get('kz1-adraft-'+d,null);
+ ED=Array.from({length:10},(_,i)=>{const x=(dr||saved)[i];return x?{q:String(x.q||''),o:[0,1,2,3].map(j=>String((x.o||[])[j]||'')),c:+x.c>=0?+x.c:-1}:blankQ()});
+ $('aInfo').innerHTML=`<b>${fmtD(d)}, жұма.</b> ${rangeTxt(z.from,z.to)} бойынша. Ойыншыларға 06:00–21:00 аралығында ашық.`;
+ const nr=(AD.results[d]||[]).length;
+ $('aWarn').innerHTML=(dr?`<div class="note" id="aDr">Сақталмаған өзгерістер қалпына келтірілді. <button type="button" id="aDrop" style="min-height:34px;margin-left:6px">Тастау</button></div>`:'')+(nr?`<div class="note">Бұл квизді ${nr} адам тапсырып қойған. Сұрақтарды өзгертсең, олардың ұпайы өзгермейді.</div>`:'');
+ const drop=$('aDrop');if(drop)drop.onclick=()=>{LS.del('kz1-adraft-'+d);pickDate(d)};
+ $('aErr').textContent='';$('aNote').textContent='';renderEd();renderRes()}
+function renderEd(){$('aQs').innerHTML=ED.map((x,i)=>`<fieldset class="aq ${qDone(x)?'ok':''}" data-i="${i}"><legend>${i+1}-сұрақ</legend><textarea data-f="q" rows="2" placeholder="Сұрақтың мәтіні" aria-label="${i+1}-сұрақ">${esc(x.q)}</textarea>${x.o.map((o,j)=>`<div class="aopt"><button type="button" class="aok" data-c="${j}" aria-pressed="${x.c===j}" aria-label="${AL[j]} дұрыс жауап">${AL[j]}</button><input data-f="${j}" value="${esc(o)}" placeholder="${AL[j]} нұсқасы" aria-label="${i+1}-сұрақ, ${AL[j]} нұсқасы"></div>`).join('')}</fieldset>`).join('');aCount()}
+function aCount(){$('aCnt').textContent=ED.filter(qDone).length+'/10 сұрақ дайын'}
+const aDraft=()=>LS.set('kz1-adraft-'+aSel,ED);
+$('aQs').addEventListener('input',e=>{const f=e.target.closest('[data-f]'),fs=e.target.closest('.aq');if(!f||!fs)return;const x=ED[+fs.dataset.i];if(f.dataset.f==='q')x.q=f.value;else x.o[+f.dataset.f]=f.value;fs.classList.toggle('ok',qDone(x));aCount();aDraft()});
+$('aQs').addEventListener('click',e=>{const b=e.target.closest('.aok');if(!b)return;const fs=b.closest('.aq'),x=ED[+fs.dataset.i];x.c=+b.dataset.c;fs.querySelectorAll('.aok').forEach(y=>y.setAttribute('aria-pressed',y===b));fs.classList.toggle('ok',qDone(x));aCount();aDraft()});
+$('aSave').onclick=()=>{$('aErr').textContent='';const list=[];
+ for(let i=0;i<ED.length;i++){const x=ED[i];if(qEmpty(x))continue;if(!qDone(x)){$('aErr').textContent=`${i+1}-сұрақ толық емес: мәтін, 4 нұсқа және дұрыс жауап керек.`;$('aQs').children[i].scrollIntoView({behavior:'smooth',block:'center'});return}list.push({q:x.q.trim(),o:x.o.map(o=>o.trim()),c:x.c})}
+ if(!list.length){$('aErr').textContent='Кемінде бір сұрақ жаз.';return}
+ if(list.length<10)ask(`<p>Тек <b>${list.length}</b> сұрақ дайын, ал ойыншыларға «10 сұрақ» деп жазылған. Сонда да сақтау керек пе?</p>`,[['Сақтау',()=>aSaveNow(list)],['Жоқ',null]]);else aSaveNow(list)};
+async function aSaveNow(list){$('aSave').disabled=true;$('aNote').textContent='Сақталып жатыр…';
+ try{const r=await api({a:'adm_quiz_save',token:acc.token,date:aSel,questions:list});
+  if(!r.ok){$('aNote').textContent='';$('aErr').textContent=r.err==='incomplete'?r.n+'-сұрақ толық емес.':'Сақталмады: '+r.err}
+  else{AD.quiz[aSel]=list.map((x,i)=>({n:i+1,...x}));LS.del('kz1-adraft-'+aSel);fillDates();$('aDr')?.remove();$('aNote').textContent='Сақталды ✓'}}
+ catch(e){$('aNote').textContent='';$('aErr').textContent='Байланыс жоқ. Жазғаның осы телефонда сақталған, кейін қайта «Сақтау» бас.'}
+ $('aSave').disabled=false}
+$('aPrev').onclick=()=>{const qs=ED.filter(x=>!qEmpty(x));
+ qzShow(qzHead(aSel)+'<p class="mut">Алдын ала қарау: ойыншылар осылай көреді. Дұрыс жауап жасылмен белгіленген (ойыншыларға көрінбейді).</p>'+(qs.length?qs.map((q,i)=>`<div class="qq"><p>${i+1}. ${esc(q.q)}</p>${q.o.map((o,j)=>`<button disabled class="${j===q.c?'ok':''}">${AL[j]}) ${esc(o)}</button>`).join('')}</div>`).join(''):'<p>Әзірге сұрақ жоқ.</p>'))};
+function renderRes(){const L=(AD.results[aSel]||[]).slice().sort((a,b)=>b.correct-a.correct||String(a.time).localeCompare(String(b.time)));
+ $('aResT').textContent=fmtD(aSel)+' квизінің нәтижесі';
+ $('aRes').innerHTML=L.length?`<table><thead><tr><th>Ойыншы</th><th class="n">Дұрыс</th><th class="n">Ұпай</th><th class="n">Уақыты</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nick)}</td><td class="n">${x.correct}</td><td class="n">+${x.pts}</td><td class="n">${esc(x.time)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Бұл квизді әлі ешкім тапсырмады.</p>'}
+function renderPlayers(){const P=AD.players.slice().sort((a,b)=>(+b.pts||0)-(+a.pts||0));
+ $('aPl').innerHTML=P.length?`<ul class="apl">${P.map(p=>`<li><div><b>${esc(p.nick)}</b><div class="pc">${+p.pts||0} ұпай · ${+p.st||0} күн қатарынан · Құран ${+p.qp||0}%</div></div><button data-id="${esc(p.id)}" data-nick="${esc(p.nick)}">PIN тазалау</button></li>`).join('')}</ul><p class="mut" style="margin:10px 0 0">PIN-ін ұмытқан адамның PIN-ін тазала: ол келесі кіргенде жазған PIN жаңа PIN болады.</p>`:'<p class="mut">Әзірге ешкім тіркелмеген.</p>'}
+$('aPl').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;
+ ask(`<p><b>${esc(b.dataset.nick)}</b> PIN-ін тазалау керек пе?</p><p class="mut">Ол келесі кіргенде жазған PIN жаңа PIN болады.</p>`,[['Тазалау',async()=>{try{const r=await api({a:'adm_resetpin',token:acc.token,id:b.dataset.id});ask(r.ok?'<p>PIN тазаланды. Енді ол жаңа PIN-мен кіре алады.</p>':'<p>Болмады: '+esc(r.err)+'</p>',[['Жарайды',null]])}catch(err){ask('<p>Байланыс жоқ.</p>',[['Жарайды',null]])}}],['Жоқ',null]])});
+
 /* ---------- routing ---------- */
-const VIEWS=['home','today','rating'];
-function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v=acc?'today':'home';
+const VIEWS=['home','today','rating','admin'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v)||(v==='admin'&&!(acc&&acc.admin)))v=acc?'today':'home';
  VIEWS.forEach(n=>$('v-'+n).classList.toggle('hidden',n!==v));
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- if(v==='home')renderHome();if(v==='today')renderToday();if(v==='rating')loadBoard();window.scrollTo(0,0)}
+ if(v==='home')renderHome();if(v==='today')renderToday();if(v==='rating')loadBoard();if(v==='admin')loadAdmin();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ---------- reader + tracker ---------- */
@@ -666,7 +745,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 /* ---------- start ---------- */
 fetch('books/books.json').then(r=>r.json()).then(j=>{BOOKS=Array.isArray(j)?j:[];if(!location.hash.slice(1)||location.hash==='#today')route()}).catch(()=>{});
 route();
-if(acc&&API&&!acc.grp)setTimeout(checkGroup,800);
+setNav();if(acc&&API)setTimeout(checkGroup,800);
 }
 </script>
 </body>

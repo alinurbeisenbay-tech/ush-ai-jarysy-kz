@@ -87,6 +87,7 @@ function doPost(e) {
     if (b.a === 'setgroup') return out_(setgroup_(b));
     if (b.a === 'quiz') return out_(quiz_(b));
     if (b.a === 'answer') return out_(answer_(b));
+    if (String(b.a).indexOf('adm_') === 0) return out_(admin_(b));
     return out_({ok: false, err: 'unknown'});
   } finally { lock.releaseLock(); }
 }
@@ -113,7 +114,7 @@ function login_(b) {
     if (!row[2]) { r.s.getRange(i + 1, 3).setValue(hash_(pin, row[0])); }
     else if (hash_(pin, row[0]) !== row[2]) return {ok: false, err: 'pin_wrong'};
     var data = {}; try { data = JSON.parse(row[11] || '{}'); } catch (err) {}
-    return {ok: true, id: row[0], nick: row[1], token: row[3], grp: grpOf_(row[12]), data: data};
+    return {ok: true, id: row[0], nick: row[1], token: row[3], grp: grpOf_(row[12]), admin: String(row[13]).trim() === '1', data: data};
   }
   return {ok: false, err: 'not_found'};
 }
@@ -222,4 +223,52 @@ function board_(b) {
   }
   list.sort(function (a, b) { return b.pts - a.pts || b.st - a.st; });
   return {ok: true, today: t, grp: g, admin: admin, players: list, total: {q: tq, b: tb, z: tz, s: ts}};
+}
+
+/* ---------- әкімші беті ---------- */
+// Кімде "players" парағының N бағанында (admin) 1 тұрса, сайтта "Басқару" бөлімі ашылады.
+function quizSheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), s = ss.getSheetByName('quiz');
+  if (!s) { s = ss.insertSheet('quiz'); s.appendRow(['date', 'n', 'question', 'A', 'B', 'C', 'D', 'correct']); s.setFrozenRows(1); }
+  return s;
+}
+function admin_(b) {
+  var r = rows_(), me = null;
+  for (var i = 1; i < r.v.length; i++) if (b.token && r.v[i][3] === b.token) me = r.v[i];
+  if (!me) return {ok: false, err: 'token'};
+  if (String(me[13]).trim() !== '1') return {ok: false, err: 'not_admin'};
+  if (b.a === 'adm_quiz') {
+    var qs = {}, res = {};
+    quizSheet_().getDataRange().getValues().slice(1).forEach(function (q) {
+      if (!q[2]) return; var d = fmtDate_(q[0]); (qs[d] = qs[d] || []).push({n: +q[1] || 0, q: String(q[2]), o: [q[3], q[4], q[5], q[6]].map(String), c: 'ABCD'.indexOf(String(q[7]).trim().toUpperCase())});
+    });
+    Object.keys(qs).forEach(function (d) { qs[d].sort(function (x, y) { return x.n - y.n; }); });
+    results_().getDataRange().getValues().slice(1).forEach(function (x) {
+      var d = fmtDate_(x[2]); (res[d] = res[d] || []).push({nick: String(x[1]), correct: +x[3] || 0, pts: +x[4] || 0, time: x[5] instanceof Date ? Utilities.formatDate(x[5], TZ, 'dd.MM HH:mm') : String(x[5])});
+    });
+    return {ok: true, quiz: qs, results: res, test: QUIZ_TEST};
+  }
+  if (b.a === 'adm_quiz_save') {
+    var date = String(b.date || ''), list = b.questions || [];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return {ok: false, err: 'date'};
+    if (list.length > 10) return {ok: false, err: 'too_many'};
+    var add = [];
+    for (var j = 0; j < list.length; j++) {
+      var q = list[j] || {}, o = (q.o || []).map(function (x) { return String(x || '').trim().slice(0, 300); }), c = +q.c;
+      if (!String(q.q || '').trim() || o.length !== 4 || o.some(function (x) { return !x; }) || !(c >= 0 && c <= 3)) return {ok: false, err: 'incomplete', n: j + 1};
+      add.push(["'" + date, j + 1, String(q.q).trim().slice(0, 600), o[0], o[1], o[2], o[3], 'ABCD'[c]]);
+    }
+    var s = quizSheet_(), all = s.getDataRange().getValues();
+    var keep = [all[0]].concat(all.slice(1).filter(function (x) { return fmtDate_(x[0]) !== date && String(x.join('')).trim(); })
+      .map(function (x) { x = x.slice(); x[0] = "'" + fmtDate_(x[0]); return x; })); // күн мәтін ретінде қалады
+    var out = keep.concat(add);
+    s.clearContents();
+    s.getRange(1, 1, out.length, 8).setValues(out.map(function (x) { x = x.slice(0, 8); while (x.length < 8) x.push(''); return x; }));
+    return {ok: true, saved: add.length};
+  }
+  if (b.a === 'adm_resetpin') {
+    for (var k = 1; k < r.v.length; k++) if (r.v[k][0] === b.id) { r.s.getRange(k + 1, 3).setValue(''); return {ok: true}; }
+    return {ok: false, err: 'not_found'};
+  }
+  return {ok: false, err: 'unknown'};
 }

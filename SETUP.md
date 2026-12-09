@@ -21,7 +21,25 @@ that you own, through a small Apps Script (`gas/Code.gs`).
 
 The `players` sheet tab is created automatically when the first person registers.
 
-## 2. Weekly quiz questions
+## 2. Admin page
+
+1. In the `players` tab, find your own row and type `1` in the **admin** column (column N).
+2. Reopen the site (or pull to refresh). A **Басқару** tab appears in the bottom menu, for admins only.
+
+It has:
+- **Quiz editor:** pick a Friday, write up to 10 questions with 4 options each, tap the letter of the
+  correct answer, then **Сақтау**. **Алдын ала қарау** shows the quiz the way players see it.
+  Unsaved typing is kept on your phone automatically.
+- **Results** of the selected quiz.
+- **Players** list with a **PIN тазалау** button for anyone who forgot their PIN.
+
+## Updating Code.gs (needed once for the admin page)
+
+1. Open the sheet → Extensions → Apps Script, replace all code with the new `gas/Code.gs`, save.
+2. **Deploy → Manage deployments** → pencil icon → Version: **New version** → **Deploy**.
+   Do not use "New deployment": that creates a different URL and disconnects the site.
+
+## 3. Weekly quiz questions (sheet format)
 
 Quizzes open on Fridays from 06:00 to 21:00 Kazakhstan time (UTC+5). Questions are **not** in
 this repo; they come from a sheet tab named `quiz` with these columns:
